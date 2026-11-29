@@ -1,9 +1,11 @@
-🏗️ MÓDULO 1 — EVOLUÇÃO DE OBRA
+<h1 align="center">🏗️ MÓDULO 1 — EVOLUÇÃO DE OBRA</h1>
 
-🏢 Simulador Imobiliário Inteligente | Desenvolvimento Web com Python e Flask
+<h3 align="center">🏢 Simulador Imobiliário Inteligente | Desenvolvimento Web com Python e Flask</h3>
 
+<p align="center">
+  Automação de cálculos imobiliários, projeções financeiras e geração de relatórios.
+</p>
 
-\ "center">   \Automação de cálculos imobiliários, projeções financeiras e geração de relatórios.\ \
 
 📌 1. Sobre o projeto
 O Módulo 1 — Evolução de Obra é uma aplicação web desenvolvida em Python, utilizando o framework Flask, para simular e organizar uma projeção mensal dos encargos de evolução de obra durante a construção de imóveis adquiridos na planta.
@@ -280,4 +282,6 @@ https://github.com/vanusagomes-dev
 Projeto: Simulador Imobiliário Inteligente
 Módulo: 1 — Evolução de Obra
 
-\ "center">   \Desenvolvimento independente | Tecnologia aplicada ao mercado imobiliário\ \
+<p align="center">
+  Desenvolvimento independente | Tecnologia aplicada ao mercado imobiliário
+</p>
