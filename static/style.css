@@ -1,0 +1,41 @@
+/* Ajustes de Responsividade para Dispositivos Móveis e Tablets */
+@media (max-width: 768px) {
+    body {
+        padding: 15px 10px;
+    }
+    .container {
+        padding: 20px 15px;
+        border-radius: 12px;
+    }
+    h1 {
+        font-size: 22px;
+    }
+    .form-grid {
+        grid-template-columns: 1fr; /* Transforma o formulário em uma coluna única no celular */
+        gap: 15px;
+    }
+    .form-group.full {
+        grid-column: span 1;
+    }
+    .card-resumo {
+        flex-direction: column;
+        gap: 12px;
+    }
+    .btn {
+        width: 100%;
+        padding: 14px;
+        font-size: 15px;
+    }
+}
+
+/* Estilo elegante para campos preenchidos e placeholders */
+input::placeholder, select::placeholder {
+    color: #94a3b8;
+    font-weight: 400;
+}
+
+/* Transição suave de foco em todos os elementos interativos */
+input, select, button, a {
+    transition: all 0.25s ease-in-out;
+}
+

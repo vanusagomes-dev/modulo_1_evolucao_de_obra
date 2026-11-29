@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Simulação da Evolução de Obra - Vanusa P. Gomes</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background:
+                radial-gradient(
+                    circle at 50% 20%,
+                    #2a2417 0%,
+                    #12110d 35%,
+                    #070708 68%,
+                    #020203 100%
+                );
+            margin: 0;
+            padding: 28px 16px;
+            color: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1400px;
+            background:
+                radial-gradient(circle at 0% 0%, rgba(255,185,35,.30) 0%, rgba(212,175,55,.10) 9%, transparent 24%),
+                radial-gradient(circle at 100% 0%, rgba(255,185,35,.24) 0%, rgba(212,175,55,.08) 8%, transparent 22%),
+                radial-gradient(circle at 0% 100%, rgba(255,185,35,.24) 0%, rgba(212,175,55,.08) 8%, transparent 22%),
+                radial-gradient(circle at 100% 100%, rgba(255,185,35,.30) 0%, rgba(212,175,55,.10) 9%, transparent 24%),
+                linear-gradient(
+                    145deg,
+                    #17191d 0%,
+                    #08090b 100%
+                );
+            padding: 38px;
+            border-radius: 0;
+            box-shadow:
+                0 35px 90px rgba(0, 0, 0, 0.95),
+                0 0 55px rgba(212, 175, 55, 0.22),
+                inset 0 2px 8px rgba(255, 255, 255, 0.04);
+            border: 2px solid #d4af37;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            border-radius: 0;
+            padding: 2px;
+            background:
+                linear-gradient(
+                    135deg,
+                    #ffffff,
+                    #d4af37,
+                    #795c0d,
+                    #f3e5ab,
+                    #d4af37,
+                    #ffffff
+                );
+            -webkit-mask:
+                linear-gradient(#fff 0 0) content-box,
+                linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        .container::after {
+            content: '';
+            position: absolute;
+            width: 360px;
+            height: 360px;
+            top: -180px;
+            left: -160px;
+            background:
+                radial-gradient(
+                    circle,
+                    rgba(255, 255, 255, 0.18) 0%,
+                    rgba(243, 229, 171, 0.10) 28%,
+                    rgba(212, 175, 55, 0.04) 52%,
+                    transparent 72%
+                );
+            filter: blur(14px);
+            pointer-events: none;
+        }
+
+        .header-box,
+        .summary-grid,
+        .timeline-title,
+        .timeline-description,
+        .table-wrapper,
+        .btn-container,
+        .footer {
+            position: relative;
+            z-index: 1;
+        }
+
+        .header-box {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 30px;
+            font-weight: 800;
+            background:
+                linear-gradient(
+                    135deg,
+                    #ffffff 0%,
+                    #f3e5ab 35%,
+                    #d4af37 70%,
+                    #aa820a 100%
+                );
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 25px rgba(212, 175, 55, 0.42);
+            margin: 0 0 10px;
+        }
+
+        /* ==========================================================
+           CAMPO DO CLIENTE
+           Compacto, baixo e proporcional ao título.
+           ========================================================== */
+
+        .subtitle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            width: min(500px, 90%);
+            min-height: 36px;
+            margin: 0 auto;
+            padding: 7px 18px;
+
+            border-radius: 10px;
+            border: 1px solid rgba(212, 175, 55, 0.36);
+            border-left: 2px solid #d4af37;
+
+            background:
+                linear-gradient(
+                    145deg,
+                    rgba(255, 255, 255, 0.045),
+                    rgba(212, 175, 55, 0.065),
+                    rgba(8, 9, 11, 0.90)
+                );
+
+            color: #f3e5ab;
+
+            box-shadow:
+                0 5px 14px rgba(0, 0, 0, 0.48),
+                inset 0 1px 0 rgba(255, 255, 255, 0.07),
+                inset 0 -2px 6px rgba(0, 0, 0, 0.22);
+
+            font-size: 12px;
+            line-height: 1.35;
+            font-weight: 600;
+
+            position: relative;
+            overflow: hidden;
+
+            transform: perspective(700px) translateZ(0);
+
+            transition:
+                transform 0.25s ease,
+                background 0.25s ease,
+                border-color 0.25s ease,
+                box-shadow 0.25s ease;
+        }
+
+        .subtitle:hover {
+            transform:
+                perspective(700px)
+                translateY(-1px)
+                rotateX(1deg);
+
+            border-color: #d4af37;
+            border-left-color: #d4af37;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #ffffff 0%,
+                    #f8f8f5 48%,
+                    #f3e5ab 100%
+                );
+
+            color: #111111;
+
+            box-shadow:
+                0 8px 18px rgba(0, 0, 0, 0.48),
+                0 0 14px rgba(212, 175, 55, 0.24),
+                inset 0 1px 0 #ffffff;
+        }
+
+        .subtitle b {
+            position: relative;
+            z-index: 2;
+        }
+
+        .subtitle b:first-child {
+            color: #ffffff;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.72);
+        }
+
+        .subtitle b:last-child {
+            color: #f3e5ab;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.72);
+        }
+
+        .subtitle:hover b:first-child,
+        .subtitle:hover b:last-child {
+            color: #111111;
+            text-shadow: none;
+        }
+
+        /* ==========================================================
+           FIM DO CAMPO DO CLIENTE
+           ========================================================== */
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 28px;
+            padding: 20px;
+            border-radius: 18px;
+            background:
+                linear-gradient(
+                    145deg,
+                    #17181c,
+                    #0a0b0e
+                );
+            border: 1px solid rgba(212, 175, 55, 0.28);
+            box-shadow:
+                inset 0 2px 8px rgba(0, 0, 0, 0.75),
+                0 15px 35px rgba(0, 0, 0, 0.42);
+        }
+
+        .summary-item {
+            padding: 15px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.035);
+            border: 1px solid rgba(212, 175, 55, 0.12);
+            box-shadow:
+                inset 0 1px 3px rgba(255, 255, 255, 0.03);
+            transition: all 0.25s ease;
+        }
+
+        .summary-item:hover {
+            background:
+                linear-gradient(
+                    135deg,
+                    rgba(255, 255, 255, 0.96),
+                    rgba(243, 229, 171, 0.92)
+                );
+            transform: translateY(-2px);
+            box-shadow:
+                0 0 24px rgba(255, 255, 255, 0.16),
+                inset 0 1px 0 #ffffff;
+        }
+
+        .summary-item:hover .label,
+        .summary-item:hover .value {
+            color: #111111;
+        }
+
+        .label {
+            display: block;
+            margin-bottom: 6px;
+            color: #b99d45;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .value {
+            color: #f8fafc;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .timeline-title {
+            color: #d4af37;
+            font-size: 19px;
+            font-weight: 800;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin: 0 0 8px;
+        }
+
+        .timeline-description {
+            color: #adadad;
+            font-size: 12px;
+            line-height: 1.6;
+            text-align: center;
+            margin: 0 0 22px;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: 15px;
+            border: 1px solid rgba(212, 175, 55, 0.30);
+            box-shadow:
+                inset 0 3px 10px rgba(0, 0, 0, 0.72),
+                0 12px 35px rgba(0, 0, 0, 0.42);
+        }
+
+        table {
+            width: 100%;
+            min-width: 720px;
+            border-collapse: collapse;
+        }
+
+        th {
+            padding: 16px 14px;
+            background:
+                linear-gradient(
+                    135deg,
+                    #242016,
+                    #0f0c07
+                );
+            color: #f3e5ab;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            border-bottom: 2px solid #d4af37;
+        }
+
+        td {
+            padding: 13px 14px;
+            background: #07080a;
+            color: #f8fafc;
+            font-size: 13px;
+            text-align: center;
+            border-bottom: 1px solid #211d12;
+            transition: all 0.22s ease;
+        }
+
+        tbody tr {
+            transition: transform 0.22s ease, filter 0.22s ease;
+        }
+
+        tbody tr:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.06);
+        }
+
+        tbody tr:hover td {
+            background:
+                linear-gradient(
+                    90deg,
+                    rgba(255, 255, 255, 0.97),
+                    rgba(248, 248, 244, 0.95),
+                    rgba(243, 229, 171, 0.91)
+                );
+            color: #111111;
+            box-shadow:
+                inset 0 1px 0 #ffffff,
+                inset 0 -1px 0 rgba(212, 175, 55, 0.35);
+        }
+
+        .mes {
+            color: #f3e5ab;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        tbody tr:hover .mes {
+            color: #8c6906;
+        }
+
+        .taxa {
+            font-weight: 800;
+        }
+
+        .parcela {
+            color: #f3e5ab;
+            font-weight: 800;
+        }
+
+        tbody tr:hover .parcela {
+            color: #8c6906;
+        }
+
+        .total-row td {
+            background:
+                linear-gradient(
+                    135deg,
+                    #19150b,
+                    #0a0a0c
+                );
+            color: #f3e5ab;
+            border-top: 2px solid #d4af37;
+            font-weight: 900;
+        }
+
+        .total-row td:first-child {
+            color: #ffffff;
+        }
+
+        .empty {
+            padding: 30px;
+            color: #999999;
+            text-align: center;
+        }
+
+        .btn-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            min-width: 220px;
+            padding: 15px 26px;
+            border-radius: 12px;
+            border: 1px solid transparent;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-primary {
+            background:
+                linear-gradient(
+                    135deg,
+                    #ffffff 0%,
+                    #f3e5ab 35%,
+                    #d4af37 68%,
+                    #aa820a 100%
+                );
+            color: #090a0d;
+            box-shadow:
+                0 10px 30px rgba(212, 175, 55, 0.40),
+                inset 0 1px 0 rgba(255, 255, 255, 0.75);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow:
+                0 16px 42px rgba(243, 229, 171, 0.55),
+                0 0 25px rgba(255, 255, 255, 0.16);
+        }
+
+        .btn-secondary {
+            background:
+                linear-gradient(
+                    135deg,
+                    #202126,
+                    #090a0d
+                );
+            color: #f3e5ab;
+            border-color: rgba(212, 175, 55, 0.55);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.60);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-3px);
+            border-color: #d4af37;
+            box-shadow:
+                0 12px 32px rgba(212, 175, 55, 0.22),
+                0 0 20px rgba(255, 255, 255, 0.08);
+        }
+
+        .footer {
+            margin-top: 20px;
+            color: #7e7e7e;
+            font-size: 11px;
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        @media (max-width: 900px) {
+            .summary-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 20px 10px;
+            }
+
+            .container {
+                padding: 25px 15px;
+                border-radius: 18px;
+            }
+
+            h1 {
+                font-size: 23px;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .subtitle {
+                width: min(430px, 94%);
+                min-height: 35px;
+                padding: 7px 14px;
+                font-size: 12px;
+            }
+        }
+
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm;
+            }
+
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                padding: 0 !important;
+                display: block !important;
+            }
+
+            .container {
+                max-width: none !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+                border: none !important;
+                border-radius: 0 !important;
+                box-shadow: none !important;
+            }
+
+            .container::before,
+            .container::after {
+                display: none !important;
+            }
+
+            h1 {
+                background: none !important;
+                color: #000000 !important;
+                -webkit-text-fill-color: #000000 !important;
+                text-shadow: none !important;
+            }
+
+            .subtitle,
+            .summary-grid,
+            .summary-item {
+                background: #ffffff !important;
+                color: #000000 !important;
+                box-shadow: none !important;
+                border-color: #999999 !important;
+            }
+
+            .label,
+            .value,
+            .subtitle {
+                color: #000000 !important;
+            }
+
+            .table-wrapper {
+                overflow: visible !important;
+                border: none !important;
+                box-shadow: none !important;
+            }
+
+            table {
+                min-width: 0 !important;
+            }
+
+            th {
+                background: #eeeeee !important;
+                color: #000000 !important;
+                border: 1px solid #999999 !important;
+            }
+
+            td,
+            .total-row td {
+                background: #ffffff !important;
+                color: #000000 !important;
+                border: 1px solid #999999 !important;
+            }
+
+            .btn-container {
+                display: none !important;
+            }
+
+            .footer {
+                color: #555555 !important;
+            }
+        }
+
+        /* Acabamento metálico */
+        .container::after {
+            opacity: 1;
+            background:
+                radial-gradient(
+                    circle at 12% 8%,
+                    rgba(255,255,255,0.22) 0%,
+                    rgba(255,255,255,0.08) 24%,
+                    transparent 52%
+                ),
+                radial-gradient(
+                    circle at 88% 18%,
+                    rgba(212,175,55,0.14) 0%,
+                    transparent 45%
+                );
+            filter: blur(12px);
+        }
+
+        table {
+            box-shadow:
+                inset 0 1px 0 rgba(255,255,255,0.12),
+                0 14px 32px rgba(0,0,0,0.42),
+                0 0 24px rgba(212,175,55,0.12);
+        }
+
+        thead th {
+            background:
+                linear-gradient(
+                    135deg,
+                    #fffdf3 0%,
+                    #eeeae0 26%,
+                    #f3e5ab 58%,
+                    #d4af37 100%
+                ) !important;
+            color: #111111 !important;
+            text-shadow: 0 1px 0 rgba(255,255,255,0.8);
+            box-shadow: inset 0 2px 0 rgba(255,255,255,0.90);
+        }
+
+        .professional-footer {
+            width: 100%;
+            margin: 28px auto 0;
+            padding: 14px 18px;
+            box-sizing: border-box;
+            text-align: center;
+            color: #f4f0e4;
+            font-size: 0.88rem;
+            letter-spacing: 0.03em;
+            border-top: 1px solid rgba(212,175,55,0.65);
+            border-bottom: 1px solid rgba(212,175,55,0.35);
+            text-shadow: 0 1px 3px rgba(0,0,0,0.85);
+        }
+
+        .professional-footer strong {
+            color: #f0c84b;
+        }
+
+        .footer-separator {
+            color: #d4af37;
+            margin: 0 5px;
+        }
+
+        @media print {
+            .professional-footer {
+                color: #111;
+                text-shadow: none;
+                border-color: #999;
+            }
+
+            .professional-footer strong,
+            .footer-separator {
+                color: #111;
+            }
+        }
+
+        .professional-footer {
+            width: 100%;
+            margin: 24px auto 0;
+            padding: 9px 12px;
+            text-align: center;
+            color: rgba(244,240,228,.92);
+            font-size: 11.5px;
+            font-weight: 600;
+            letter-spacing: .015em;
+            border-top: 1px solid rgba(212,175,55,.35);
+            border-bottom: 1px solid rgba(212,175,55,.18);
+            text-shadow: 0 1px 3px rgba(0,0,0,.85);
+        }
+
+        .professional-footer strong {
+            color: #f0c84b;
+            font-weight: 800;
+        }
+
+        .professional-footer small {
+            font-size: 10px;
+            font-weight: 700;
+            opacity: .95;
+        }
+
+        .footer-separator {
+            color: rgba(212,175,55,.55);
+            margin: 0 5px;
+        }
+
+        .professional-footer {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .professional-footer-info {
+            min-width: 0;
+            text-align: center;
+            flex: 1 1 auto;
+        }
+
+        @media (max-width: 620px) {
+            .professional-footer {
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="header-box">
+            <h1>Simulação da Evolução de Obra</h1>
+
+            <div class="subtitle">
+                <b>{{ nome_cliente }}</b>
+                &nbsp;|&nbsp;
+                <b>{{ telefone_cliente }}</b>
+            </div>
+        </div>
+
+        <div class="summary-grid">
+
+            <div class="summary-item">
+                <span class="label">Financiamento Total</span>
+                <span class="value">R$ {{ valor_financiamento }}</span>
+            </div>
+
+            <div class="summary-item">
+                <span class="label">Parcela Caixa / Base</span>
+                <span class="value">R$ {{ valor_parcela_financiamento }}</span>
+            </div>
+
+            <div class="summary-item">
+                <span class="label">Prazo Atual da Obra</span>
+                <span class="value">{{ meses_obra }} meses</span>
+            </div>
+
+            <div class="summary-item">
+                <span class="label">Evolução Total</span>
+                <span class="value">{{ percentual_evolucao_total }}%</span>
+            </div>
+
+        </div>
+
+        <h2 class="timeline-title">
+            Evolução de Obra
+        </h2>
+
+        <p class="timeline-description">
+            Valores estimados para esta simulação.
+        </p>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Mês / Etapa</th>
+                        <th>Taxa de Evolução da Obra</th>
+                        <th>Parcela de Evolução da Obra - Caixa</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% if cronograma_dados %}
+
+                        {% for item in cronograma_dados %}
+                            <tr>
+                                <td class="mes">
+                                    Mês {{ "%02d"|format(item.mes|int) }}
+                                </td>
+
+                                <td class="taxa">
+                                    {{ item.evolucao }}%
+                                </td>
+
+                                <td class="parcela">
+                                    R$ {{ item.parcela }}
+                                </td>
+                            </tr>
+                        {% endfor %}
+
+                    {% else %}
+
+                        <tr>
+                            <td colspan="3" class="empty">
+                                Nenhum dado de evolução foi gerado.
+                            </td>
+                        </tr>
+
+                    {% endif %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="btn-container">
+
+            <a
+                href="/gerar_pdf"
+                class="btn btn-primary"
+                target="_blank"
+            >
+                Baixar PDF Executivo &darr;
+            </a>
+
+            <button
+                type="button"
+                class="btn btn-primary"
+                onclick="window.print()"
+            >
+                Imprimir &#128424;
+            </button>
+
+            <a
+                href="/"
+                class="btn btn-secondary"
+            >
+                &larr; Nova Simulação
+            </a>
+
+        </div>
+
+        <div class="footer">
+            <strong>Importante:</strong> este é um valor aproximado para fins de simulação.
+            Os valores efetivamente cobrados poderão variar conforme as condições do contrato,
+            a evolução e as liberações da obra, os encargos aplicáveis e os critérios adotados
+            pela CAIXA. Consulte o contrato para os valores e condições efetivamente pactuados.
+        </div>
+
+        <footer class="professional-footer">
+
+            <div class="professional-footer-info">
+                <strong>Vanusa P. Gomes</strong>
+                <span class="footer-separator">|</span>
+                <span>Especialista em Vendas de Apartamentos em São Paulo</span>
+                <span class="footer-separator">|</span>
+                <span>WhatsApp: (11) 93333-0164</span>
+                <span class="footer-separator">|</span>
+                <small>CRECI 264927-F</small>
+            </div>
+
+        </footer>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,2600 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador Evolução de Obra - Vanusa P. Gomes</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 40px 20px;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            color: #f8fafc;
+            background:
+                radial-gradient(
+                    circle at 50% 20%,
+                    #2a2417 0%,
+                    #12110d 35%,
+                    #070708 68%,
+                    #020203 100%
+                );
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .container {
+            position: relative;
+            width: 100%;
+            max-width: 1400px;
+            padding: 45px;
+            overflow: hidden;
+            border: 2px solid #d4af37;
+            border-radius: 0;
+            background:
+                radial-gradient(circle at 0% 0%, rgba(255,185,35,.30) 0%, rgba(212,175,55,.12) 9%, transparent 24%),
+                radial-gradient(circle at 100% 0%, rgba(255,185,35,.24) 0%, rgba(212,175,55,.09) 8%, transparent 22%),
+                radial-gradient(circle at 0% 100%, rgba(255,185,35,.24) 0%, rgba(212,175,55,.09) 8%, transparent 22%),
+                radial-gradient(circle at 100% 100%, rgba(255,185,35,.30) 0%, rgba(212,175,55,.12) 9%, transparent 24%),
+                linear-gradient(135deg, transparent 0 26px, rgba(212,175,55,.38) 26px 29px, transparent 29px) top left / 86px 86px no-repeat,
+                linear-gradient(225deg, transparent 0 26px, rgba(212,175,55,.38) 26px 29px, transparent 29px) top right / 86px 86px no-repeat,
+                linear-gradient(45deg, transparent 0 26px, rgba(212,175,55,.38) 26px 29px, transparent 29px) bottom left / 86px 86px no-repeat,
+                linear-gradient(315deg, transparent 0 26px, rgba(212,175,55,.38) 26px 29px, transparent 29px) bottom right / 86px 86px no-repeat,
+                linear-gradient(145deg, #17191d, #08090b);
+            box-shadow:
+                0 35px 90px rgba(0,0,0,.95),
+                0 0 55px rgba(212,175,55,.22),
+                inset 0 2px 8px rgba(255,255,255,.04);
+            backdrop-filter: blur(15px);
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            padding: 2px;
+            background:
+                linear-gradient(
+                    135deg,
+                    #ffffff,
+                    #d4af37,
+                    #795c0d,
+                    #f3e5ab,
+                    #d4af37,
+                    #ffffff
+                );
+            -webkit-mask:
+                linear-gradient(#fff 0 0) content-box,
+                linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        .container::after {
+            content: '';
+            position: absolute;
+            inset: 14px;
+            background:
+                radial-gradient(
+                    ellipse at top left,
+                    rgba(255,255,255,.18),
+                    rgba(243,229,171,.07) 36%,
+                    transparent 70%
+                );
+            filter: blur(14px);
+            pointer-events: none;
+        }
+
+        .header,
+        form,
+        .footer,
+        .professional-footer {
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            margin: 0 0 10px;
+            font-size: 31px;
+            font-weight: 800;
+            background:
+                linear-gradient(
+                    135deg,
+                    #ffffff 0%,
+                    #f3e5ab 35%,
+                    #d4af37 70%,
+                    #aa820a 100%
+                );
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 25px rgba(212,175,55,.42);
+        }
+
+        .subtitle {
+            color: #f3e5ab;
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.6;
+        }
+
+        .section {
+            position: relative;
+            margin-bottom: 22px;
+            padding: 22px;
+            border: 1px solid rgba(212,175,55,.28);
+            border-radius: 0;
+            background:
+                linear-gradient(
+                    145deg,
+                    rgba(255,255,255,.055),
+                    rgba(212,175,55,.075) 46%,
+                    rgba(12,12,13,.88) 100%
+                );
+            box-shadow:
+                inset 0 2px 0 rgba(255,255,255,.10),
+                inset 0 -10px 22px rgba(0,0,0,.42),
+                0 15px 35px rgba(0,0,0,.40),
+                0 0 24px rgba(212,175,55,.10);
+        }
+
+        .section-title {
+            margin: 0 0 18px;
+            color: #d4af37;
+            font-size: 16px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .8px;
+            text-shadow:
+                0 0 8px rgba(255,255,255,.16),
+                0 0 18px rgba(212,175,55,.28);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            min-width: 0;
+        }
+
+        label {
+            color: #bfa95f;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .8px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            min-height: 48px;
+            padding: 12px 14px;
+            border: 1px solid rgba(243,229,171,.85);
+            border-radius: 11px;
+            outline: none;
+            background:
+                linear-gradient(
+                    135deg,
+                    rgba(255,255,255,.96) 0%,
+                    rgba(229,229,224,.96) 24%,
+                    rgba(247,235,190,.96) 58%,
+                    rgba(212,175,55,.92) 100%
+                );
+            color: #171717;
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow:
+                inset 0 2px 0 rgba(255,255,255,.95),
+                inset 0 -4px 10px rgba(120,90,10,.16),
+                0 5px 18px rgba(0,0,0,.30),
+                0 0 16px rgba(212,175,55,.16);
+            text-shadow: 0 1px 0 rgba(255,255,255,.75);
+            transition: all .25s ease;
+        }
+
+        input:hover,
+        select:hover,
+        input:focus,
+        select:focus {
+            background:
+                linear-gradient(
+                    135deg,
+                    #ffffff 0%,
+                    #f1f1ed 22%,
+                    #fff7dc 58%,
+                    #e1bd4d 100%
+                );
+            color: #111;
+            border-color: #fff4bf;
+            box-shadow:
+                inset 0 2px 0 #ffffff,
+                inset 0 -4px 10px rgba(125,92,8,.12),
+                0 0 28px rgba(255,255,255,.28),
+                0 0 25px rgba(212,175,55,.34),
+                0 8px 22px rgba(0,0,0,.28);
+            transform: translateY(-1px);
+        }
+
+        .hint {
+            margin-top: 5px;
+            color: #858585;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .btn {
+            min-width: 260px;
+            padding: 15px 24px;
+            border: 1px solid transparent;
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            transition: all .3s ease;
+        }
+
+        .btn-primary {
+            color: #08090b;
+            background:
+                linear-gradient(
+                    135deg,
+                    #ffffff,
+                    #f3e5ab 35%,
+                    #d4af37 68%,
+                    #aa820a
+                );
+            box-shadow:
+                inset 0 1px 0 rgba(255,255,255,.55),
+                0 0 22px rgba(212,175,55,.34),
+                0 10px 24px rgba(0,0,0,.38);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            filter: brightness(1.10);
+            box-shadow:
+                inset 0 1px 0 rgba(255,255,255,.75),
+                0 0 30px rgba(255,255,255,.16),
+                0 0 35px rgba(212,175,55,.42),
+                0 14px 30px rgba(0,0,0,.42);
+        }
+
+        .simulation-disclaimer {
+            margin-top: 18px;
+            padding: 13px 16px;
+            border-left: 4px solid #d4af37;
+            border-radius: 11px;
+            background:
+                linear-gradient(
+                    145deg,
+                    rgba(255,255,255,.045),
+                    rgba(212,175,55,.05),
+                    rgba(0,0,0,.28)
+                );
+            color: #d9d9d9;
+            font-size: 11px;
+            line-height: 1.6;
+            box-shadow:
+                inset 0 1px 0 rgba(255,255,255,.08),
+                0 8px 20px rgba(0,0,0,.28);
+        }
+
+        .simulation-disclaimer strong {
+            color: #f3e5ab;
+        }
+
+        .footer {
+            margin-top: 20px;
+            color: #777;
+            font-size: 11px;
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        /* ============================================================
+           TELEFONE — BANDEIRA + SIGLA + NÚMERO
+           ============================================================ */
+
+        .phone-control {
+            display: grid;
+            grid-template-columns: 112px minmax(0, 1fr);
+            gap: 10px;
+            align-items: stretch;
+            position: relative;
+        }
+
+        .country-picker {
+            position: relative;
+            width: 112px;
+        }
+
+        .country-trigger {
+            width: 100%;
+            height: 48px;
+            padding: 7px 7px;
+            border: 1px solid rgba(243,229,171,.85);
+            border-radius: 11px;
+            background:
+                linear-gradient(
+                    135deg,
+                    rgba(255,255,255,.96) 0%,
+                    rgba(229,229,224,.96) 24%,
+                    rgba(247,235,190,.96) 58%,
+                    rgba(212,175,55,.92) 100%
+                );
+            color: #111;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 800;
+            box-shadow:
+                inset 0 2px 0 rgba(255,255,255,.98),
+                inset 0 -5px 10px rgba(110,78,5,.16),
+                0 0 18px rgba(212,175,55,.20),
+                0 5px 16px rgba(0,0,0,.30);
+            transition: all .25s ease;
+        }
+
+        .country-trigger:hover,
+        .country-picker.open .country-trigger {
+            transform: translateY(-1px);
+            border-color: #ffffff;
+            box-shadow:
+                inset 0 2px 0 #ffffff,
+                0 0 30px rgba(255,255,255,.22),
+                0 0 28px rgba(212,175,55,.35),
+                0 7px 20px rgba(0,0,0,.28);
+        }
+
+        .country-flag {
+            width: 25px !important;
+            height: 18px !important;
+            min-height: 0 !important;
+            padding: 0 !important;
+            border: 0 !important;
+            border-radius: 2px !important;
+            object-fit: cover;
+            flex: 0 0 auto;
+            box-shadow: 0 1px 4px rgba(0,0,0,.35);
+        }
+
+        .country-iso {
+            line-height: 1;
+            white-space: nowrap;
+        }
+
+        .country-arrow {
+            font-size: 9px;
+            opacity: .70;
+        }
+
+        .country-menu {
+            position: absolute;
+            top: calc(100% + 7px);
+            left: 0;
+            width: 310px;
+            max-height: 320px;
+            overflow-y: auto;
+            padding: 6px;
+            display: none;
+            z-index: 100;
+            border: 1px solid rgba(212,175,55,.55);
+            border-radius: 12px;
+            background:
+                linear-gradient(
+                    145deg,
+                    #17181c,
+                    #08090b
+                );
+            box-shadow:
+                0 18px 40px rgba(0,0,0,.78),
+                0 0 24px rgba(212,175,55,.18),
+                inset 0 1px 0 rgba(255,255,255,.06);
+        }
+
+        .country-picker.open .country-menu {
+            display: block;
+        }
+
+        .country-option {
+            width: 100%;
+            min-height: 40px;
+            padding: 7px 9px;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: #f8fafc;
+            cursor: pointer;
+            text-align: left;
+            font: inherit;
+        }
+
+        .country-option:hover {
+            background:
+                linear-gradient(
+                    135deg,
+                    #ffffff,
+                    #f3e5ab 55%,
+                    #d4af37
+                );
+            color: #111111;
+        }
+
+        .country-option img {
+            width: 25px;
+            height: 18px;
+            min-width: 25px;
+            min-height: 18px;
+            padding: 0;
+            border: 0;
+            border-radius: 2px;
+            object-fit: cover;
+            box-shadow: 0 1px 4px rgba(0,0,0,.4);
+            flex: 0 0 auto;
+        }
+
+        .country-option-iso {
+            min-width: 28px;
+            font-weight: 900;
+        }
+
+        .country-option-name {
+            flex: 1;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .phone-control input {
+            min-width: 0;
+        }
+
+        @media (max-width: 760px) {
+            body {
+                padding: 20px 10px;
+            }
+
+            .container {
+                padding: 25px 15px;
+            }
+
+            h1 {
+                font-size: 23px;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .professional-footer {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .professional-footer-info {
+                text-align: center;
+            }
+        }
+
+        .professional-footer {
+            margin: 18px auto 0;
+            padding: 9px 12px;
+            text-align: center;
+            color: rgba(244,240,228,.72);
+            font-size: 10px;
+            letter-spacing: .02em;
+            border-top: 1px solid rgba(212,175,55,.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .professional-footer-info {
+            min-width: 0;
+            text-align: center;
+            flex: 1 1 auto;
+        }
+
+        .professional-footer strong {
+            color: rgba(240,200,75,.85);
+        }
+
+        .professional-footer small {
+            font-size: 8px;
+            opacity: .58;
+        }
+
+        .footer-separator {
+            color: rgba(212,175,55,.55);
+            margin: 0 5px;
+        }
+
+        @media print {
+            body {
+                background: #ffffff;
+                color: #000000;
+            }
+
+            .container {
+                max-width: none;
+                border: none;
+                box-shadow: none;
+                background: #ffffff;
+            }
+
+            .container::before,
+            .container::after {
+                display: none;
+            }
+
+            .professional-footer {
+                color: #111;
+                text-shadow: none;
+                border-color: #999;
+            }
+
+            .professional-footer strong,
+            .footer-separator {
+                color: #111;
+            }
+
+            .country-menu {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>Simulador Evolução de Obra</h1>
+
+        <div class="subtitle">
+            Imóveis na Planta e em Fase de Construção
+        </div>
+    </div>
+
+    <form action="/calcular" method="POST" id="formSimulacao">
+
+        <div class="section">
+
+            <h2 class="section-title">
+                Dados do cliente e financiamento
+            </h2>
+
+            <div class="grid">
+
+                <div class="field">
+
+                    <label for="nome_cliente">
+                        Nome do cliente
+                    </label>
+
+                    <input
+                        type="text"
+                        id="nome_cliente"
+                        name="nome_cliente"
+                        placeholder="Digite o nome do cliente"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="field">
+
+                    <label for="telefone_cliente">
+                        Telefone / Contato (opcional)
+                    </label>
+
+                    <div class="phone-control">
+
+                        <div
+                            class="country-picker"
+                            id="countryPicker"
+                        >
+
+                            <button
+                                type="button"
+                                class="country-trigger"
+                                id="countryTrigger"
+                                aria-expanded="false"
+                                aria-haspopup="listbox"
+                            >
+
+                                <img
+                                    class="country-flag"
+                                    id="countryFlag"
+                                    src="{{ url_for('static', filename='flags/br.svg') }}"
+                                    alt="Bandeira do Brasil"
+                                >
+
+                                <span
+                                    class="country-iso"
+                                    id="countryIso"
+                                >
+                                    BR
+                                </span>
+
+                                <span class="country-arrow">
+                                    ▼
+                                </span>
+
+                            </button>
+
+
+                            <div
+                                class="country-menu"
+                                id="countryMenu"
+                                role="listbox"
+                                aria-label="Selecione o país"
+                            ></div>
+
+                        </div>
+
+
+                        <input
+                            type="tel"
+                            id="telefone_cliente"
+                            name="telefone_cliente"
+                            placeholder="Número do telefone"
+                            inputmode="tel"
+                            autocomplete="tel"
+                        >
+
+                    </div>
+
+
+                    <input
+                        type="hidden"
+                        id="codigo_pais_telefone"
+                        name="codigo_pais_telefone"
+                        value="+55"
+                    >
+
+
+                    <input
+                        type="hidden"
+                        id="telefone_cliente_completo"
+                        name="telefone_cliente_completo"
+                        value=""
+                    >
+
+                </div>
+
+
+                <div class="field">
+
+                    <label for="email_cliente">
+                        E-mail do cliente (opcional)
+                    </label>
+
+                    <input
+                        type="email"
+                        id="email_cliente"
+                        name="email_cliente"
+                        placeholder="cliente@email.com"
+                        autocomplete="email"
+                    >
+
+                </div>
+
+
+                <div class="field">
+
+                    <label for="valor_financiamento">
+                        Valor do financiamento (R$)
+                    </label>
+
+                    <input
+                        type="text"
+                        id="valor_financiamento"
+                        name="valor_financiamento"
+                        placeholder="R$ 260.254,66"
+                        value="R$ 260.254,66"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="field">
+
+                    <label for="valor_parcela_financiamento">
+                        Valor da parcela (R$)
+                    </label>
+
+                    <input
+                        type="text"
+                        id="valor_parcela_financiamento"
+                        name="valor_parcela_financiamento"
+                        placeholder="Digite o valor da parcela"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="field">
+
+                    <label for="sistema">
+                        Sistema de amortização
+                    </label>
+
+                    <select
+                        id="sistema"
+                        name="sistema"
+                        required
+                    >
+
+                        <option value="PRICE">
+                            PRICE
+                        </option>
+
+                        <option value="SAC">
+                            SAC
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="field">
+
+                    <label for="taxa_anual">
+                        Taxa anual (%)
+                    </label>
+
+                    <input
+                        type="number"
+                        id="taxa_anual"
+                        name="taxa_anual"
+                        value="5.25"
+                        step="0.01"
+                        min="0"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="field">
+
+                    <label for="prazo_meses">
+                        Prazo do financiamento (meses)
+                    </label>
+
+                    <input
+                        type="number"
+                        id="prazo_meses"
+                        name="prazo_meses"
+                        value="360"
+                        min="1"
+                        step="1"
+                        required
+                    >
+
+                </div>
+
+            </div>
+        </div>
+
+
+        <div class="section">
+
+            <h2 class="section-title">
+                Estado atual da obra
+            </h2>
+
+            <div class="grid">
+
+                <div class="field">
+
+                    <label for="meses_obra">
+                        Prazo atual da obra (meses)
+                    </label>
+
+                    <input
+                        type="number"
+                        id="meses_obra"
+                        name="meses_obra"
+                        value="36"
+                        min="1"
+                        step="1"
+                        placeholder="Ex.: 24, 36 ou 48"
+                        required
+                    >
+
+                    <span class="hint">
+                        Informe a quantidade de meses considerada no período atual da obra.
+                    </span>
+
+                </div>
+
+
+                <div class="field">
+
+                    <label for="percentual_evolucao_total">
+                        Percentual total da evolução da obra (%)
+                    </label>
+
+                    <input
+                        type="text"
+                        inputmode="decimal"
+                        id="percentual_evolucao_total"
+                        name="percentual_evolucao_total"
+                        value="100%"
+                        placeholder="Ex.: 80% ou 96,4%"
+                        required
+                    >
+
+                    <span class="hint">
+                        Use casas decimais quando necessário. Ex.: 80%, 96,4% ou 100%.
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="actions">
+
+            <button
+                type="submit"
+                class="btn btn-primary"
+            >
+                Avançar para a Evolução da Obra &rarr;
+            </button>
+
+        </div>
+
+
+        <div class="simulation-disclaimer">
+
+            <strong>Importante:</strong>
+            os valores apresentados nesta simulação são aproximados.
+            As condições e valores efetivamente aplicáveis dependem do contrato firmado,
+            da evolução e das liberações da obra e dos critérios adotados pela CAIXA.
+
+        </div>
+
+    </form>
+
+
+    <div class="footer">
+
+        Simulação para fins informativos.
+        Os valores contratuais devem ser confirmados conforme as condições efetivas do financiamento.
+
+    </div>
+
+
+    <footer class="professional-footer">
+
+        <div class="professional-footer-info">
+
+            <strong>
+                Vanusa P. Gomes
+            </strong>
+
+            <span class="footer-separator">
+                |
+            </span>
+
+            <span>
+                Especialista em Vendas de Apartamentos em São Paulo
+            </span>
+
+            <span class="footer-separator">
+                |
+            </span>
+
+            <span>WhatsApp: (11) 93333-0164</span>
+
+            <span class="footer-separator">|</span>
+
+            <small>
+                CRECI 264927-F
+            </small>
+
+        </div>
+
+
+    </footer>
+
+</div>
+
+
+<script>
+(function () {
+
+    const form =
+        document.getElementById('formSimulacao');
+
+    const picker =
+        document.getElementById('countryPicker');
+
+    const trigger =
+        document.getElementById('countryTrigger');
+
+    const menu =
+        document.getElementById('countryMenu');
+
+    const countryInput =
+        document.getElementById('codigo_pais_telefone');
+
+    const flag =
+        document.getElementById('countryFlag');
+
+    const iso =
+        document.getElementById('countryIso');
+
+    const phone =
+        document.getElementById('telefone_cliente');
+
+    const full =
+        document.getElementById('telefone_cliente_completo');
+
+
+    if (
+        !form ||
+        !picker ||
+        !trigger ||
+        !menu ||
+        !countryInput ||
+        !flag ||
+        !iso ||
+        !phone ||
+        !full
+    ) {
+        return;
+    }
+
+
+    /*
+     * ============================================================
+     * TODOS OS 195 PAÍSES
+     *
+     * Arquivos esperados:
+     *
+     * static/flags/af.svg
+     * static/flags/al.svg
+     * static/flags/br.svg
+     * ...
+     *
+     * O nome do arquivo usa o ISO alpha-2 em minúsculas.
+     * ============================================================
+     */
+
+    const countries = [
+
+        {
+            iso: 'AF',
+            name: 'Afeganistão',
+            code: '+93',
+            flag: 'af'
+        },
+
+        {
+            iso: 'ZA',
+            name: 'África do Sul',
+            code: '+27',
+            flag: 'za'
+        },
+
+        {
+            iso: 'AL',
+            name: 'Albânia',
+            code: '+355',
+            flag: 'al'
+        },
+
+        {
+            iso: 'DE',
+            name: 'Alemanha',
+            code: '+49',
+            flag: 'de'
+        },
+
+        {
+            iso: 'AD',
+            name: 'Andorra',
+            code: '+376',
+            flag: 'ad'
+        },
+
+        {
+            iso: 'AO',
+            name: 'Angola',
+            code: '+244',
+            flag: 'ao'
+        },
+
+        {
+            iso: 'AG',
+            name: 'Antígua e Barbuda',
+            code: '+1',
+            flag: 'ag'
+        },
+
+        {
+            iso: 'SA',
+            name: 'Arábia Saudita',
+            code: '+966',
+            flag: 'sa'
+        },
+
+        {
+            iso: 'DZ',
+            name: 'Argélia',
+            code: '+213',
+            flag: 'dz'
+        },
+
+        {
+            iso: 'AR',
+            name: 'Argentina',
+            code: '+54',
+            flag: 'ar'
+        },
+
+        {
+            iso: 'AM',
+            name: 'Armênia',
+            code: '+374',
+            flag: 'am'
+        },
+
+        {
+            iso: 'AU',
+            name: 'Austrália',
+            code: '+61',
+            flag: 'au'
+        },
+
+        {
+            iso: 'AT',
+            name: 'Áustria',
+            code: '+43',
+            flag: 'at'
+        },
+
+        {
+            iso: 'AZ',
+            name: 'Azerbaijão',
+            code: '+994',
+            flag: 'az'
+        },
+
+        {
+            iso: 'BS',
+            name: 'Bahamas',
+            code: '+1',
+            flag: 'bs'
+        },
+
+        {
+            iso: 'BD',
+            name: 'Bangladexe',
+            code: '+880',
+            flag: 'bd'
+        },
+
+        {
+            iso: 'BB',
+            name: 'Barbados',
+            code: '+1',
+            flag: 'bb'
+        },
+
+        {
+            iso: 'BH',
+            name: 'Barém',
+            code: '+973',
+            flag: 'bh'
+        },
+
+        {
+            iso: 'BE',
+            name: 'Bélgica',
+            code: '+32',
+            flag: 'be'
+        },
+
+        {
+            iso: 'BZ',
+            name: 'Belize',
+            code: '+501',
+            flag: 'bz'
+        },
+
+        {
+            iso: 'BJ',
+            name: 'Benim',
+            code: '+229',
+            flag: 'bj'
+        },
+
+        {
+            iso: 'BY',
+            name: 'Bielorrússia',
+            code: '+375',
+            flag: 'by'
+        },
+
+        {
+            iso: 'BO',
+            name: 'Bolívia',
+            code: '+591',
+            flag: 'bo'
+        },
+
+        {
+            iso: 'BA',
+            name: 'Bósnia e Herzegovina',
+            code: '+387',
+            flag: 'ba'
+        },
+
+        {
+            iso: 'BW',
+            name: 'Botsuana',
+            code: '+267',
+            flag: 'bw'
+        },
+
+        {
+            iso: 'BR',
+            name: 'Brasil',
+            code: '+55',
+            flag: 'br'
+        },
+
+        {
+            iso: 'BN',
+            name: 'Brunei',
+            code: '+673',
+            flag: 'bn'
+        },
+
+        {
+            iso: 'BG',
+            name: 'Bulgária',
+            code: '+359',
+            flag: 'bg'
+        },
+
+        {
+            iso: 'BF',
+            name: 'Burquina Fasso',
+            code: '+226',
+            flag: 'bf'
+        },
+
+        {
+            iso: 'BI',
+            name: 'Burundi',
+            code: '+257',
+            flag: 'bi'
+        },
+
+        {
+            iso: 'BT',
+            name: 'Butão',
+            code: '+975',
+            flag: 'bt'
+        },
+
+        {
+            iso: 'CV',
+            name: 'Cabo Verde',
+            code: '+238',
+            flag: 'cv'
+        },
+
+        {
+            iso: 'KH',
+            name: 'Camboja',
+            code: '+855',
+            flag: 'kh'
+        },
+
+        {
+            iso: 'CM',
+            name: 'Camarões',
+            code: '+237',
+            flag: 'cm'
+        },
+
+        {
+            iso: 'CA',
+            name: 'Canadá',
+            code: '+1',
+            flag: 'ca'
+        },
+
+        {
+            iso: 'QA',
+            name: 'Catar',
+            code: '+974',
+            flag: 'qa'
+        },
+
+        {
+            iso: 'KZ',
+            name: 'Cazaquistão',
+            code: '+7',
+            flag: 'kz'
+        },
+
+        {
+            iso: 'CF',
+            name: 'República Centro-Africana',
+            code: '+236',
+            flag: 'cf'
+        },
+
+        {
+            iso: 'TD',
+            name: 'Chade',
+            code: '+235',
+            flag: 'td'
+        },
+
+        {
+            iso: 'CZ',
+            name: 'Chéquia',
+            code: '+420',
+            flag: 'cz'
+        },
+
+        {
+            iso: 'CL',
+            name: 'Chile',
+            code: '+56',
+            flag: 'cl'
+        },
+
+        {
+            iso: 'CN',
+            name: 'China',
+            code: '+86',
+            flag: 'cn'
+        },
+
+        {
+            iso: 'CY',
+            name: 'Chipre',
+            code: '+357',
+            flag: 'cy'
+        },
+
+        {
+            iso: 'CO',
+            name: 'Colômbia',
+            code: '+57',
+            flag: 'co'
+        },
+
+        {
+            iso: 'KM',
+            name: 'Comores',
+            code: '+269',
+            flag: 'km'
+        },
+
+        {
+            iso: 'CG',
+            name: 'República do Congo',
+            code: '+242',
+            flag: 'cg'
+        },
+
+        {
+            iso: 'CD',
+            name: 'República Democrática do Congo',
+            code: '+243',
+            flag: 'cd'
+        },
+
+        {
+            iso: 'KR',
+            name: 'Coreia do Sul',
+            code: '+82',
+            flag: 'kr'
+        },
+
+        {
+            iso: 'KP',
+            name: 'Coreia do Norte',
+            code: '+850',
+            flag: 'kp'
+        },
+
+        {
+            iso: 'CI',
+            name: 'Costa do Marfim',
+            code: '+225',
+            flag: 'ci'
+        },
+
+        {
+            iso: 'CR',
+            name: 'Costa Rica',
+            code: '+506',
+            flag: 'cr'
+        },
+
+        {
+            iso: 'HR',
+            name: 'Croácia',
+            code: '+385',
+            flag: 'hr'
+        },
+
+        {
+            iso: 'CU',
+            name: 'Cuba',
+            code: '+53',
+            flag: 'cu'
+        },
+
+        {
+            iso: 'DK',
+            name: 'Dinamarca',
+            code: '+45',
+            flag: 'dk'
+        },
+
+        {
+            iso: 'DJ',
+            name: 'Djibuti',
+            code: '+253',
+            flag: 'dj'
+        },
+
+        {
+            iso: 'DM',
+            name: 'Dominica',
+            code: '+1',
+            flag: 'dm'
+        },
+
+        {
+            iso: 'DO',
+            name: 'República Dominicana',
+            code: '+1',
+            flag: 'do'
+        },
+
+        {
+            iso: 'EG',
+            name: 'Egito',
+            code: '+20',
+            flag: 'eg'
+        },
+
+        {
+            iso: 'SV',
+            name: 'El Salvador',
+            code: '+503',
+            flag: 'sv'
+        },
+
+        {
+            iso: 'AE',
+            name: 'Emirados Árabes Unidos',
+            code: '+971',
+            flag: 'ae'
+        },
+
+        {
+            iso: 'EC',
+            name: 'Equador',
+            code: '+593',
+            flag: 'ec'
+        },
+
+        {
+            iso: 'ER',
+            name: 'Eritreia',
+            code: '+291',
+            flag: 'er'
+        },
+
+        {
+            iso: 'SK',
+            name: 'Eslováquia',
+            code: '+421',
+            flag: 'sk'
+        },
+
+        {
+            iso: 'SI',
+            name: 'Eslovênia',
+            code: '+386',
+            flag: 'si'
+        },
+
+        {
+            iso: 'ES',
+            name: 'Espanha',
+            code: '+34',
+            flag: 'es'
+        },
+
+        {
+            iso: 'US',
+            name: 'Estados Unidos',
+            code: '+1',
+            flag: 'us'
+        },
+
+        {
+            iso: 'EE',
+            name: 'Estónia',
+            code: '+372',
+            flag: 'ee'
+        },
+
+        {
+            iso: 'SZ',
+            name: 'Essuatíni',
+            code: '+268',
+            flag: 'sz'
+        },
+
+        {
+            iso: 'ET',
+            name: 'Etiópia',
+            code: '+251',
+            flag: 'et'
+        },
+
+        {
+            iso: 'FJ',
+            name: 'Fiji',
+            code: '+679',
+            flag: 'fj'
+        },
+
+        {
+            iso: 'PH',
+            name: 'Filipinas',
+            code: '+63',
+            flag: 'ph'
+        },
+
+        {
+            iso: 'FI',
+            name: 'Finlândia',
+            code: '+358',
+            flag: 'fi'
+        },
+
+        {
+            iso: 'FR',
+            name: 'França',
+            code: '+33',
+            flag: 'fr'
+        },
+
+        {
+            iso: 'GA',
+            name: 'Gabão',
+            code: '+241',
+            flag: 'ga'
+        },
+
+        {
+            iso: 'GM',
+            name: 'Gâmbia',
+            code: '+220',
+            flag: 'gm'
+        },
+
+        {
+            iso: 'GH',
+            name: 'Gana',
+            code: '+233',
+            flag: 'gh'
+        },
+
+        {
+            iso: 'GE',
+            name: 'Geórgia',
+            code: '+995',
+            flag: 'ge'
+        },
+
+        {
+            iso: 'GD',
+            name: 'Granada',
+            code: '+1',
+            flag: 'gd'
+        },
+
+        {
+            iso: 'GR',
+            name: 'Grécia',
+            code: '+30',
+            flag: 'gr'
+        },
+
+        {
+            iso: 'GT',
+            name: 'Guatemala',
+            code: '+502',
+            flag: 'gt'
+        },
+
+        {
+            iso: 'GY',
+            name: 'Guiana',
+            code: '+592',
+            flag: 'gy'
+        },
+
+        {
+            iso: 'GW',
+            name: 'Guiné-Bissau',
+            code: '+245',
+            flag: 'gw'
+        },
+
+        {
+            iso: 'GN',
+            name: 'Guiné',
+            code: '+224',
+            flag: 'gn'
+        },
+
+        {
+            iso: 'GQ',
+            name: 'Guiné Equatorial',
+            code: '+240',
+            flag: 'gq'
+        },
+
+        {
+            iso: 'HT',
+            name: 'Haiti',
+            code: '+509',
+            flag: 'ht'
+        },
+
+        {
+            iso: 'HN',
+            name: 'Honduras',
+            code: '+504',
+            flag: 'hn'
+        },
+
+        {
+            iso: 'HU',
+            name: 'Hungria',
+            code: '+36',
+            flag: 'hu'
+        },
+
+        {
+            iso: 'YE',
+            name: 'Iêmen',
+            code: '+967',
+            flag: 'ye'
+        },
+
+        {
+            iso: 'IN',
+            name: 'Índia',
+            code: '+91',
+            flag: 'in'
+        },
+
+        {
+            iso: 'ID',
+            name: 'Indonésia',
+            code: '+62',
+            flag: 'id'
+        },
+
+        {
+            iso: 'IQ',
+            name: 'Iraque',
+            code: '+964',
+            flag: 'iq'
+        },
+
+        {
+            iso: 'IR',
+            name: 'Irã',
+            code: '+98',
+            flag: 'ir'
+        },
+
+        {
+            iso: 'IE',
+            name: 'Irlanda',
+            code: '+353',
+            flag: 'ie'
+        },
+
+        {
+            iso: 'IS',
+            name: 'Islândia',
+            code: '+354',
+            flag: 'is'
+        },
+
+        {
+            iso: 'IL',
+            name: 'Israel',
+            code: '+972',
+            flag: 'il'
+        },
+
+        {
+            iso: 'IT',
+            name: 'Itália',
+            code: '+39',
+            flag: 'it'
+        },
+
+        {
+            iso: 'JM',
+            name: 'Jamaica',
+            code: '+1',
+            flag: 'jm'
+        },
+
+        {
+            iso: 'JP',
+            name: 'Japão',
+            code: '+81',
+            flag: 'jp'
+        },
+
+        {
+            iso: 'JO',
+            name: 'Jordânia',
+            code: '+962',
+            flag: 'jo'
+        },
+
+        {
+            iso: 'KW',
+            name: 'Kuwait',
+            code: '+965',
+            flag: 'kw'
+        },
+
+        {
+            iso: 'KG',
+            name: 'Quirguistão',
+            code: '+996',
+            flag: 'kg'
+        },
+
+        {
+            iso: 'KI',
+            name: 'Quiribáti',
+            code: '+686',
+            flag: 'ki'
+        },
+
+        {
+            iso: 'LA',
+            name: 'Laos',
+            code: '+856',
+            flag: 'la'
+        },
+
+        {
+            iso: 'LS',
+            name: 'Lesoto',
+            code: '+266',
+            flag: 'ls'
+        },
+
+        {
+            iso: 'LV',
+            name: 'Letónia',
+            code: '+371',
+            flag: 'lv'
+        },
+
+        {
+            iso: 'LB',
+            name: 'Líbano',
+            code: '+961',
+            flag: 'lb'
+        },
+
+        {
+            iso: 'LR',
+            name: 'Libéria',
+            code: '+231',
+            flag: 'lr'
+        },
+
+        {
+            iso: 'LY',
+            name: 'Líbia',
+            code: '+218',
+            flag: 'ly'
+        },
+
+        {
+            iso: 'LI',
+            name: 'Listenstaine',
+            code: '+423',
+            flag: 'li'
+        },
+
+        {
+            iso: 'LT',
+            name: 'Lituânia',
+            code: '+370',
+            flag: 'lt'
+        },
+
+        {
+            iso: 'LU',
+            name: 'Luxemburgo',
+            code: '+352',
+            flag: 'lu'
+        },
+
+        {
+            iso: 'MK',
+            name: 'Macedônia do Norte',
+            code: '+389',
+            flag: 'mk'
+        },
+
+        {
+            iso: 'MG',
+            name: 'Madagáscar',
+            code: '+261',
+            flag: 'mg'
+        },
+
+        {
+            iso: 'MY',
+            name: 'Malásia',
+            code: '+60',
+            flag: 'my'
+        },
+
+        {
+            iso: 'MW',
+            name: 'Maláui',
+            code: '+265',
+            flag: 'mw'
+        },
+
+        {
+            iso: 'MV',
+            name: 'Maldivas',
+            code: '+960',
+            flag: 'mv'
+        },
+
+        {
+            iso: 'ML',
+            name: 'Mali',
+            code: '+223',
+            flag: 'ml'
+        },
+
+        {
+            iso: 'MT',
+            name: 'Malta',
+            code: '+356',
+            flag: 'mt'
+        },
+
+        {
+            iso: 'MA',
+            name: 'Marrocos',
+            code: '+212',
+            flag: 'ma'
+        },
+
+        {
+            iso: 'MH',
+            name: 'Ilhas Marshall',
+            code: '+692',
+            flag: 'mh'
+        },
+
+        {
+            iso: 'MU',
+            name: 'Ilhas Maurícias',
+            code: '+230',
+            flag: 'mu'
+        },
+
+        {
+            iso: 'MR',
+            name: 'Mauritânia',
+            code: '+222',
+            flag: 'mr'
+        },
+
+        {
+            iso: 'MX',
+            name: 'México',
+            code: '+52',
+            flag: 'mx'
+        },
+
+        {
+            iso: 'FM',
+            name: 'Estados Federados da Micronésia',
+            code: '+691',
+            flag: 'fm'
+        },
+
+        {
+            iso: 'MZ',
+            name: 'Moçambique',
+            code: '+258',
+            flag: 'mz'
+        },
+
+        {
+            iso: 'MD',
+            name: 'Moldávia',
+            code: '+373',
+            flag: 'md'
+        },
+
+        {
+            iso: 'MC',
+            name: 'Mónaco',
+            code: '+377',
+            flag: 'mc'
+        },
+
+        {
+            iso: 'MN',
+            name: 'Mongólia',
+            code: '+976',
+            flag: 'mn'
+        },
+
+        {
+            iso: 'ME',
+            name: 'Montenegro',
+            code: '+382',
+            flag: 'me'
+        },
+
+        {
+            iso: 'MM',
+            name: 'Mianmar',
+            code: '+95',
+            flag: 'mm'
+        },
+
+        {
+            iso: 'NA',
+            name: 'Namíbia',
+            code: '+264',
+            flag: 'na'
+        },
+
+        {
+            iso: 'NR',
+            name: 'Nauru',
+            code: '+674',
+            flag: 'nr'
+        },
+
+        {
+            iso: 'NP',
+            name: 'Nepal',
+            code: '+977',
+            flag: 'np'
+        },
+
+        {
+            iso: 'NI',
+            name: 'Nicarágua',
+            code: '+505',
+            flag: 'ni'
+        },
+
+        {
+            iso: 'NE',
+            name: 'Níger',
+            code: '+227',
+            flag: 'ne'
+        },
+
+        {
+            iso: 'NG',
+            name: 'Nigéria',
+            code: '+234',
+            flag: 'ng'
+        },
+
+        {
+            iso: 'NO',
+            name: 'Noruega',
+            code: '+47',
+            flag: 'no'
+        },
+
+        {
+            iso: 'NZ',
+            name: 'Nova Zelândia',
+            code: '+64',
+            flag: 'nz'
+        },
+
+        {
+            iso: 'OM',
+            name: 'Omã',
+            code: '+968',
+            flag: 'om'
+        },
+
+        {
+            iso: 'NL',
+            name: 'Países Baixos',
+            code: '+31',
+            flag: 'nl'
+        },
+
+        {
+            iso: 'PW',
+            name: 'Palau',
+            code: '+680',
+            flag: 'pw'
+        },
+
+        {
+            iso: 'PS',
+            name: 'Palestina',
+            code: '+970',
+            flag: 'ps'
+        },
+
+        {
+            iso: 'PA',
+            name: 'Panamá',
+            code: '+507',
+            flag: 'pa'
+        },
+
+        {
+            iso: 'PG',
+            name: 'Papua-Nova Guiné',
+            code: '+675',
+            flag: 'pg'
+        },
+
+        {
+            iso: 'PK',
+            name: 'Paquistão',
+            code: '+92',
+            flag: 'pk'
+        },
+
+        {
+            iso: 'PY',
+            name: 'Paraguai',
+            code: '+595',
+            flag: 'py'
+        },
+
+        {
+            iso: 'PE',
+            name: 'Peru',
+            code: '+51',
+            flag: 'pe'
+        },
+
+        {
+            iso: 'PL',
+            name: 'Polónia',
+            code: '+48',
+            flag: 'pl'
+        },
+
+        {
+            iso: 'PT',
+            name: 'Portugal',
+            code: '+351',
+            flag: 'pt'
+        },
+
+        {
+            iso: 'KE',
+            name: 'Quênia',
+            code: '+254',
+            flag: 'ke'
+        },
+
+        {
+            iso: 'RO',
+            name: 'Roménia',
+            code: '+40',
+            flag: 'ro'
+        },
+
+        {
+            iso: 'RW',
+            name: 'Ruanda',
+            code: '+250',
+            flag: 'rw'
+        },
+
+        {
+            iso: 'RU',
+            name: 'Rússia',
+            code: '+7',
+            flag: 'ru'
+        },
+
+        {
+            iso: 'GB',
+            name: 'Reino Unido',
+            code: '+44',
+            flag: 'gb'
+        },
+
+        {
+            iso: 'WS',
+            name: 'Samoa',
+            code: '+685',
+            flag: 'ws'
+        },
+
+        {
+            iso: 'SB',
+            name: 'Ilhas Salomão',
+            code: '+677',
+            flag: 'sb'
+        },
+
+        {
+            iso: 'SM',
+            name: 'San Marino',
+            code: '+378',
+            flag: 'sm'
+        },
+
+        {
+            iso: 'VA',
+            name: 'Santa Sé / Vaticano',
+            code: '+39',
+            flag: 'va'
+        },
+
+        {
+            iso: 'LC',
+            name: 'Santa Lúcia',
+            code: '+1',
+            flag: 'lc'
+        },
+
+        {
+            iso: 'KN',
+            name: 'São Cristóvão e Neves',
+            code: '+1',
+            flag: 'kn'
+        },
+
+        {
+            iso: 'ST',
+            name: 'São Tomé e Príncipe',
+            code: '+239',
+            flag: 'st'
+        },
+
+        {
+            iso: 'VC',
+            name: 'São Vicente e Granadinas',
+            code: '+1',
+            flag: 'vc'
+        },
+
+        {
+            iso: 'SC',
+            name: 'Seicheles',
+            code: '+248',
+            flag: 'sc'
+        },
+
+        {
+            iso: 'SN',
+            name: 'Senegal',
+            code: '+221',
+            flag: 'sn'
+        },
+
+        {
+            iso: 'LK',
+            name: 'Seri Lanca',
+            code: '+94',
+            flag: 'lk'
+        },
+
+        {
+            iso: 'SL',
+            name: 'Serra Leoa',
+            code: '+232',
+            flag: 'sl'
+        },
+
+        {
+            iso: 'RS',
+            name: 'Sérvia',
+            code: '+381',
+            flag: 'rs'
+        },
+
+        {
+            iso: 'SG',
+            name: 'Singapura',
+            code: '+65',
+            flag: 'sg'
+        },
+
+        {
+            iso: 'SY',
+            name: 'Síria',
+            code: '+963',
+            flag: 'sy'
+        },
+
+        {
+            iso: 'SO',
+            name: 'Somália',
+            code: '+252',
+            flag: 'so'
+        },
+
+        {
+            iso: 'SD',
+            name: 'Sudão',
+            code: '+249',
+            flag: 'sd'
+        },
+
+        {
+            iso: 'SS',
+            name: 'Sudão do Sul',
+            code: '+211',
+            flag: 'ss'
+        },
+
+        {
+            iso: 'SE',
+            name: 'Suécia',
+            code: '+46',
+            flag: 'se'
+        },
+
+        {
+            iso: 'CH',
+            name: 'Suíça',
+            code: '+41',
+            flag: 'ch'
+        },
+
+        {
+            iso: 'SR',
+            name: 'Suriname',
+            code: '+597',
+            flag: 'sr'
+        },
+
+        {
+            iso: 'TH',
+            name: 'Tailândia',
+            code: '+66',
+            flag: 'th'
+        },
+
+        {
+            iso: 'TJ',
+            name: 'Tajiquistão',
+            code: '+992',
+            flag: 'tj'
+        },
+
+        {
+            iso: 'TZ',
+            name: 'Tanzânia',
+            code: '+255',
+            flag: 'tz'
+        },
+
+        {
+            iso: 'TL',
+            name: 'Timor-Leste',
+            code: '+670',
+            flag: 'tl'
+        },
+
+        {
+            iso: 'TG',
+            name: 'Togo',
+            code: '+228',
+            flag: 'tg'
+        },
+
+        {
+            iso: 'TO',
+            name: 'Tonga',
+            code: '+676',
+            flag: 'to'
+        },
+
+        {
+            iso: 'TT',
+            name: 'Trinidad e Tobago',
+            code: '+1',
+            flag: 'tt'
+        },
+
+        {
+            iso: 'TN',
+            name: 'Tunísia',
+            code: '+216',
+            flag: 'tn'
+        },
+
+        {
+            iso: 'TM',
+            name: 'Turcomenistão',
+            code: '+993',
+            flag: 'tm'
+        },
+
+        {
+            iso: 'TR',
+            name: 'Turquia',
+            code: '+90',
+            flag: 'tr'
+        },
+
+        {
+            iso: 'TV',
+            name: 'Tuvalu',
+            code: '+688',
+            flag: 'tv'
+        },
+
+        {
+            iso: 'UA',
+            name: 'Ucrânia',
+            code: '+380',
+            flag: 'ua'
+        },
+
+        {
+            iso: 'UG',
+            name: 'Uganda',
+            code: '+256',
+            flag: 'ug'
+        },
+
+        {
+            iso: 'UY',
+            name: 'Uruguai',
+            code: '+598',
+            flag: 'uy'
+        },
+
+        {
+            iso: 'UZ',
+            name: 'Uzbequistão',
+            code: '+998',
+            flag: 'uz'
+        },
+
+        {
+            iso: 'VU',
+            name: 'Vanuatu',
+            code: '+678',
+            flag: 'vu'
+        },
+
+        {
+            iso: 'VE',
+            name: 'Venezuela',
+            code: '+58',
+            flag: 've'
+        },
+
+        {
+            iso: 'VN',
+            name: 'Vietname',
+            code: '+84',
+            flag: 'vn'
+        },
+
+        {
+            iso: 'ZM',
+            name: 'Zâmbia',
+            code: '+260',
+            flag: 'zm'
+        },
+
+        {
+            iso: 'ZW',
+            name: 'Zimbábue',
+            code: '+263',
+            flag: 'zw'
+        }
+
+    ];
+
+
+    /*
+     * ============================================================
+     * URL DA PASTA DE BANDEIRAS
+     * ============================================================
+     */
+
+    const flagsBaseUrl =
+        "{{ url_for('static', filename='flags') }}";
+
+
+    /*
+     * ============================================================
+     * ATUALIZA O TELEFONE COMPLETO
+     *
+     * O número visível NÃO recebe DDI.
+     * O DDI é mantido somente no campo oculto.
+     * ============================================================
+     */
+
+    function atualizarTelefoneCompleto() {
+
+        const numero =
+            phone.value.trim();
+
+        full.value =
+            numero
+                ? `${countryInput.value} ${numero}`
+                : '';
+
+    }
+
+
+    /*
+     * ============================================================
+     * SELECIONA UM PAÍS
+     * ============================================================
+     */
+
+    function selecionarPais(pais) {
+
+        countryInput.value =
+            pais.code;
+
+        flag.src =
+            `${flagsBaseUrl}/${pais.flag}.svg`;
+
+        flag.alt =
+            `Bandeira de ${pais.name}`;
+
+        iso.textContent =
+            pais.iso;
+
+        atualizarTelefoneCompleto();
+
+    }
+
+
+    /*
+     * ============================================================
+     * MONTA O MENU DOS 195 PAÍSES
+     * ============================================================
+     */
+
+    function montarMenu() {
+
+        menu.innerHTML = '';
+
+        countries.forEach(function (pais) {
+
+            const item =
+                document.createElement('button');
+
+            item.type =
+                'button';
+
+            item.className =
+                'country-option';
+
+            item.setAttribute(
+                'role',
+                'option'
+            );
+
+            item.innerHTML = `
+                <img
+                    src="${flagsBaseUrl}/${pais.flag}.svg"
+                    alt=""
+                    loading="lazy"
+                >
+
+                <span class="country-option-iso">
+                    ${pais.iso}
+                </span>
+
+                <span class="country-option-name">
+                    ${pais.name}
+                </span>
+            `;
+
+            item.addEventListener(
+                'click',
+                function () {
+
+                    selecionarPais(pais);
+
+                    picker.classList.remove(
+                        'open'
+                    );
+
+                    trigger.setAttribute(
+                        'aria-expanded',
+                        'false'
+                    );
+
+                }
+            );
+
+            menu.appendChild(item);
+
+        });
+
+    }
+
+
+    /*
+     * ============================================================
+     * ABRIR / FECHAR SELETOR
+     * ============================================================
+     */
+
+    trigger.addEventListener(
+        'click',
+        function (event) {
+
+            event.stopPropagation();
+
+            const aberto =
+                picker.classList.toggle(
+                    'open'
+                );
+
+            trigger.setAttribute(
+                'aria-expanded',
+                aberto
+                    ? 'true'
+                    : 'false'
+            );
+
+        }
+    );
+
+
+    document.addEventListener(
+        'click',
+        function (event) {
+
+            if (
+                !picker.contains(
+                    event.target
+                )
+            ) {
+
+                picker.classList.remove(
+                    'open'
+                );
+
+                trigger.setAttribute(
+                    'aria-expanded',
+                    'false'
+                );
+
+            }
+
+        }
+    );
+
+
+    /*
+     * ============================================================
+     * ATUALIZAÇÃO DO TELEFONE
+     * ============================================================
+     */
+
+    phone.addEventListener(
+        'input',
+        atualizarTelefoneCompleto
+    );
+
+
+    form.addEventListener(
+        'submit',
+        atualizarTelefoneCompleto
+    );
+
+
+    /*
+     * ============================================================
+     * INICIALIZAÇÃO
+     * ============================================================
+     */
+
+    montarMenu();
+
+    selecionarPais(
+        countries.find(
+            function (pais) {
+                return pais.iso === 'BR';
+            }
+        )
+    );
+
+})();
+</script>
+
+</body>
+</html>
